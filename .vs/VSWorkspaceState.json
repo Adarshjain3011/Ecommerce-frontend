@@ -1,0 +1,12 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\apps",
+    "\\packages",
+    "\\packages\\api-client",
+    "\\packages\\api-client\\src",
+    "\\test\\packages\\types\\src"
+  ],
+  "SelectedNode": "\\packages\\api-client\\tsconfig.json",
+  "PreviewInSolutionExplorer": false
+}

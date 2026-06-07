@@ -1,0 +1,155 @@
+import React from 'react'
+import { useNavigate } from 'react-router-dom'
+import { DataGrid } from '@ecom-b2b/ui'
+import type { VendorUser } from '@ecom-b2b/types'
+import RoleBadge from './RoleBadge'
+
+interface UserTableProps {
+  users: VendorUser[]
+  loading?: boolean
+  onStatusChange: (userId: string, status: 'active' | 'inactive') => void
+}
+
+const UserTable: React.FC<UserTableProps> = ({ users, loading = false, onStatusChange }) => {
+  const navigate = useNavigate()
+
+  const getStatusBadge = (status: string) => {
+    return status === 'active' ? (
+      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800 border border-green-200">
+        Active
+      </span>
+    ) : (
+      <span className="px-3 py-1 rounded-full text-xs font-semibold bg-gray-100 text-gray-800 border border-gray-200">
+        Inactive
+      </span>
+    )
+  }
+
+  const columns = [
+    {
+      key: 'name',
+      title: 'Name',
+      render: (user: VendorUser) => (
+        <div>
+          <p className="text-sm font-medium text-gray-900">{user.fullName}</p>
+          <p className="text-xs text-gray-500">{user.email}</p>
+        </div>
+      ),
+    },
+    {
+      key: 'mobile',
+      title: 'Mobile',
+      render: (user: VendorUser) => (
+        <span className="text-sm text-gray-700">{user.mobile}</span>
+      ),
+    },
+    {
+      key: 'role',
+      title: 'Role',
+      render: (user: VendorUser) => <RoleBadge role={user.role} />,
+    },
+    {
+      key: 'status',
+      title: 'Status',
+      render: (user: VendorUser) => getStatusBadge(user.status),
+    },
+    {
+      key: 'createdAt',
+      title: 'Created Date',
+      render: (user: VendorUser) => (
+        <span className="text-sm text-gray-700">
+          {new Date(user.createdAt).toLocaleDateString('en-IN', {
+            day: '2-digit',
+            month: 'short',
+            year: 'numeric',
+          })}
+        </span>
+      ),
+    },
+    {
+      key: 'lastLogin',
+      title: 'Last Login',
+      render: (user: VendorUser) => (
+        <span className="text-sm text-gray-500">
+          {user.lastLogin
+            ? new Date(user.lastLogin).toLocaleDateString('en-IN', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+              })
+            : 'Never'}
+        </span>
+      ),
+    },
+    {
+      key: 'actions',
+      title: 'Actions',
+      render: (user: VendorUser) => (
+        <div className="flex items-center gap-2">
+          <button
+            onClick={() => navigate(`/users/${user.id}/edit`)}
+            className="text-primary-600 hover:text-primary-700 text-sm font-medium"
+            title="Edit user"
+          >
+            Edit
+          </button>
+          <span className="text-gray-300">|</span>
+          <button
+            onClick={() =>
+              onStatusChange(user.id, user.status === 'active' ? 'inactive' : 'active')
+            }
+            className={`text-sm font-medium ${
+              user.status === 'active'
+                ? 'text-red-600 hover:text-red-700'
+                : 'text-green-600 hover:text-green-700'
+            }`}
+            title={user.status === 'active' ? 'Deactivate user' : 'Activate user'}
+          >
+            {user.status === 'active' ? 'Deactivate' : 'Activate'}
+          </button>
+        </div>
+      ),
+    },
+  ]
+
+  if (loading) {
+    return (
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <div className="flex items-center justify-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary-600"></div>
+          <span className="ml-3 text-gray-600">Loading users...</span>
+        </div>
+      </div>
+    )
+  }
+
+  if (users.length === 0) {
+    return (
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <div className="text-center">
+          <svg
+            className="mx-auto h-12 w-12 text-gray-400"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"
+            />
+          </svg>
+          <h3 className="mt-2 text-sm font-medium text-gray-900">No users found</h3>
+          <p className="mt-1 text-sm text-gray-500">
+            No users match your current filters.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  return <DataGrid columns={columns} data={users} className="bg-white rounded-xl shadow-sm" />
+}
+
+export default UserTable

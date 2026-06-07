@@ -1,0 +1,196 @@
+import { useState } from 'react'
+import { useParams, useNavigate } from 'react-router-dom'
+import { Input, SelectBox, Button, DataGrid, TextField } from '@ecom-b2b/ui'
+
+const VendorDetail = () => {
+  const { id } = useParams()
+  const navigate = useNavigate()
+  const [activeTab, setActiveTab] = useState('profile')
+
+  const vendor = {
+    id: 'VEN-001',
+    companyName: 'TechStore India',
+    gst: '29ABCDE1234F1Z5',
+    address: '123 Tech Park, Bangalore, Karnataka, 560001',
+    contactPerson: 'Rajesh Kumar',
+    email: 'contact@techstore.com',
+    phone: '+91 9876543210',
+    status: 'Active',
+    subscriptionPlan: 'Premium',
+    commission: '8',
+  }
+
+  const products = [
+    { id: 'PRD-001', name: 'Laptop Dell XPS 15', category: 'Electronics', price: '₹1,25,000', stock: '45', status: 'Active' },
+    { id: 'PRD-002', name: 'Wireless Mouse', category: 'Accessories', price: '₹999', stock: '200', status: 'Active' },
+  ]
+
+  const rfqs = [
+    { id: 'RFQ-101', customer: 'ABC Corp', product: 'Laptop Dell XPS 15', quantity: '50', status: 'Quoted', date: '2024-03-10' },
+    { id: 'RFQ-102', customer: 'XYZ Ltd', product: 'Wireless Mouse', quantity: '100', status: 'Pending', date: '2024-03-12' },
+  ]
+
+  const orders = [
+    { id: 'ORD-2401', type: 'B2B', customer: 'ABC Corp', amount: '₹62,50,000', status: 'Delivered', date: '2024-03-01' },
+    { id: 'ORD-2402', type: 'B2C', customer: 'Amit Patel', amount: '₹1,25,000', status: 'Shipped', date: '2024-03-05' },
+  ]
+
+  const tabs = [
+    { id: 'profile', label: 'Profile' },
+    { id: 'products', label: 'Products' },
+    { id: 'rfqs', label: 'RFQs' },
+    { id: 'orders', label: 'Orders' },
+    { id: 'finance', label: 'Finance Summary' },
+  ]
+
+  const productColumns = [
+    { key: 'id', title: 'Product ID', render: (item: any) => <span className="text-sm font-medium text-primary-600">{item.id}</span> },
+    { key: 'name', title: 'Product Name', render: (item: any) => <span className="text-sm text-gray-900">{item.name}</span> },
+    { key: 'category', title: 'Category', render: (item: any) => <span className="text-sm text-gray-700">{item.category}</span> },
+    { key: 'price', title: 'Price', render: (item: any) => <span className="text-sm font-medium text-gray-900">{item.price}</span> },
+    { key: 'stock', title: 'Stock', render: (item: any) => <span className="text-sm text-gray-700">{item.stock}</span> },
+    { key: 'status', title: 'Status', render: (item: any) => <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">{item.status}</span> },
+  ]
+
+  const rfqColumns = [
+    { key: 'id', title: 'RFQ ID', render: (item: any) => <span className="text-sm font-medium text-primary-600">{item.id}</span> },
+    { key: 'customer', title: 'Customer', render: (item: any) => <span className="text-sm text-gray-900">{item.customer}</span> },
+    { key: 'product', title: 'Product', render: (item: any) => <span className="text-sm text-gray-700">{item.product}</span> },
+    { key: 'quantity', title: 'Quantity', render: (item: any) => <span className="text-sm text-gray-700">{item.quantity}</span> },
+    { key: 'status', title: 'Status', render: (item: any) => <span className="px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-800">{item.status}</span> },
+    { key: 'date', title: 'Date', render: (item: any) => <span className="text-sm text-gray-500">{item.date}</span> },
+  ]
+
+  const orderColumns = [
+    { key: 'id', title: 'Order ID', render: (item: any) => <span className="text-sm font-medium text-primary-600">{item.id}</span> },
+    { key: 'type', title: 'Type', render: (item: any) => <span className="px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-800">{item.type}</span> },
+    { key: 'customer', title: 'Customer', render: (item: any) => <span className="text-sm text-gray-900">{item.customer}</span> },
+    { key: 'amount', title: 'Amount', render: (item: any) => <span className="text-sm font-medium text-gray-900">{item.amount}</span> },
+    { key: 'status', title: 'Status', render: (item: any) => <span className="px-3 py-1 rounded-full text-xs font-semibold bg-green-100 text-green-800">{item.status}</span> },
+    { key: 'date', title: 'Date', render: (item: any) => <span className="text-sm text-gray-500">{item.date}</span> },
+  ]
+
+  return (
+    <div className="p-6">
+      {/* Header */}
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <button
+            onClick={() => navigate('/vendors')}
+            className="text-primary-600 hover:text-primary-700 text-sm font-medium mb-2 inline-flex items-center"
+          >
+            <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
+            </svg>
+            Back to Vendors
+          </button>
+          <h1 className="text-2xl font-bold text-gray-900">{vendor.companyName}</h1>
+          <p className="text-gray-600">Vendor ID: {id}</p>
+        </div>
+        <Button variant="primary">Edit Vendor</Button>
+      </div>
+
+      {/* Tabs */}
+      <div className="bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="border-b border-gray-200">
+          <nav className="flex space-x-8 px-6" aria-label="Tabs">
+            {tabs.map((tab) => (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`py-4 px-1 border-b-2 font-medium text-sm ${
+                  activeTab === tab.id
+                    ? 'border-primary-600 text-primary-600'
+                    : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="p-6">
+          {/* Profile Tab */}
+          {activeTab === 'profile' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <Input label="Company Name" value={vendor.companyName} onChange={() => {}} />
+                <Input label="GST Number" value={vendor.gst} onChange={() => {}} />
+                <Input label="Contact Person" value={vendor.contactPerson} onChange={() => {}} />
+                <Input label="Email" type="email" value={vendor.email} onChange={() => {}} />
+                <Input label="Phone" value={vendor.phone} onChange={() => {}} />
+                <SelectBox
+                  label="Status"
+                  value={vendor.status}
+                  onChange={() => {}}
+                  options={[
+                    { value: 'Active', label: 'Active' },
+                    { value: 'Inactive', label: 'Inactive' },
+                    { value: 'Suspended', label: 'Suspended' },
+                  ]}
+                />
+                <SelectBox
+                  label="Subscription Plan"
+                  value={vendor.subscriptionPlan}
+                  onChange={() => {}}
+                  options={[
+                    { value: 'Basic', label: 'Basic' },
+                    { value: 'Premium', label: 'Premium' },
+                    { value: 'Gold', label: 'Gold' },
+                  ]}
+                />
+                <Input label="Commission (%)" type="number" value={vendor.commission} onChange={() => {}} />
+              </div>
+              <TextField label="Address" value={vendor.address} onChange={() => {}} />
+              <div className="flex justify-end space-x-4">
+                <Button variant="secondary">Cancel</Button>
+                <Button variant="primary">Save Changes</Button>
+              </div>
+            </div>
+          )}
+
+          {/* Products Tab */}
+          {activeTab === 'products' && (
+            <DataGrid columns={productColumns} data={products} showPagination={true} />
+          )}
+
+          {/* RFQs Tab */}
+          {activeTab === 'rfqs' && (
+            <DataGrid columns={rfqColumns} data={rfqs} showPagination={true} />
+          )}
+
+          {/* Orders Tab */}
+          {activeTab === 'orders' && (
+            <DataGrid columns={orderColumns} data={orders} showPagination={true} />
+          )}
+
+          {/* Finance Tab */}
+          {activeTab === 'finance' && (
+            <div className="space-y-6">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div className="bg-gradient-to-br from-green-500 to-green-600 rounded-xl p-6 text-white">
+                  <h3 className="text-sm font-medium mb-2">Total Revenue</h3>
+                  <p className="text-3xl font-bold">₹85,75,000</p>
+                  <p className="text-sm mt-2 opacity-90">+18.5% from last month</p>
+                </div>
+                <div className="bg-gradient-to-br from-amber-500 to-amber-600 rounded-xl p-6 text-white">
+                  <h3 className="text-sm font-medium mb-2">Commission Paid</h3>
+                  <p className="text-3xl font-bold">₹6,86,000</p>
+                  <p className="text-sm mt-2 opacity-90">8% of revenue</p>
+                </div>
+                <div className="bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl p-6 text-white">
+                  <h3 className="text-sm font-medium mb-2">Pending Payout</h3>
+                  <p className="text-3xl font-bold">₹2,45,000</p>
+                  <p className="text-sm mt-2 opacity-90">Due on 5th April</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default VendorDetail
